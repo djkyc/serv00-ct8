@@ -662,7 +662,7 @@ return 0
 patch_main_py() {
 echo "给 main.py 打补丁：OAuth 登录 + 兼容轮询（不用 SEARCH/IDLE）+ Telegram 命令"
 if [ ! -f "$DIR/main.py" ]; then echo "没有 $DIR/main.py，先拉代码。"; return 1; fi
-if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
+if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py" && grep -q "看信翻译按钮" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
 local bak="$DIR/main.py.bak.$(date +%Y%m%d%H%M%S)"
 cp "$DIR/main.py" "$bak" || { echo "备份 main.py 失败，补丁没打。"; return 1; }
 if ! python3 - "$DIR" <<'PYEOF'
@@ -3809,8 +3809,76 @@ if "看信正文链接可点" not in src:
     if _old_rows in src:
         src = src.replace(_old_rows, _new_rows, 1)
     src += "\n# 看信正文链接可点\n"
+# 40) 看信翻译按钮 + 文件夹按收件箱/垃圾邮件箱/归档排序（2026-11-28 用户反馈）：
+# ① _folder_kind 必须先解 modified UTF-7 再归类：IMAP 拿回来的中文文件夹名是 UTF-7 编码
+# （如 [Gmail]/&...-），直接比中文永远对不上，Gmail 就只剩收件箱。本地测试用的明文名，
+# 没暴露这个问题——以后测文件夹分类必须用 UTF-7 编码过的真名。
+# ② 文件夹显示顺序固定为 收件箱 → 垃圾邮件箱 → 归档（不管 IMAP 返回什么顺序）；没有归档的
+# 邮商只显示有的（有的只有收件箱），不硬凑。
+# ③ _cb_show_mail 也挂“🌐 翻译成中文”按钮（37 号只给推送挂了，看信这条路没挂），原文进
+# _TR_CACHE，和推送共用 _cb_translate；同时把 39 号漏掉的 parse_mode="HTML" 补上
+# （39 号 _old_rows 锚少了 :{page}，悄悄跳过了，链接/验证码的 <a>/<code> 没解析）。
+if "看信翻译按钮" not in src:
+    _old_kind = "    base = (name or '').split('/')[-1].strip().lower()"
+    _new_kind = ("    decoded = _decode_imap_utf7(name or '')\n"
+        "    base = decoded.split('/')[-1].strip().lower()")
+    if _old_kind in src:
+        src = src.replace(_old_kind, _new_kind, 1)
+    else:
+        print("补丁停：_folder_kind 的 base 行对不上，一处都没改。")
+        sys.exit(1)
+    _old_floop = ('        names = _cmd_folders(server)\n'
+        '        rows = []\n'
+        '        _seen_kind = set()\n'
+        '        for i, name in enumerate(names, 1):\n'
+        '            kind = _folder_kind(name)\n'
+        '            if not kind or kind in _seen_kind:\n'
+        '                continue\n'
+        '            _seen_kind.add(kind)\n'
+        '            label = {\'inbox\': \'📥 收件箱\', \'spam\': \'🗑️ 垃圾邮件箱\', \'archive\': \'📦 归档\'}[kind]\n'
+        '            rows.append([InlineKeyboardButton(label, callback_data=f"fld:{midx}:{i}:1")])')
+    _new_floop = ('        names = _cmd_folders(server)\n'
+        '        rows = []\n'
+        '        _seen_kind = set()\n'
+        '        _picked = []\n'
+        '        for i, name in enumerate(names, 1):\n'
+        '            kind = _folder_kind(name)\n'
+        '            if not kind or kind in _seen_kind:\n'
+        '                continue\n'
+        '            _seen_kind.add(kind)\n'
+        '            label = {\'inbox\': \'📥 收件箱\', \'spam\': \'🗑️ 垃圾邮件箱\', \'archive\': \'📦 归档\'}[kind]\n'
+        '            _picked.append(({\'inbox\': 0, \'spam\': 1, \'archive\': 2}[kind], i, label))\n'
+        '        for _, i, label in sorted(_picked):\n'
+        '            rows.append([InlineKeyboardButton(label, callback_data=f"fld:{midx}:{i}:1")])')
+    if _old_floop in src:
+        src = src.replace(_old_floop, _new_floop, 1)
+    else:
+        print("补丁停：_cb_show_folders 的 loop 对不上，一处都没改。")
+        sys.exit(1)
+    _old_mrows = ('        rows = [[InlineKeyboardButton("🗑️ 删除这封", callback_data=f"del:{midx}:{fidx}:{seq}:{page}")],\n'
+        '                [InlineKeyboardButton("↩️ 返回", callback_data=f"fld:{midx}:{fidx}:{page}")]]\n'
+        '        await _cb_edit(query, text, InlineKeyboardMarkup(rows))')
+    _new_mrows = ('        _tr_id = None\n'
+        '        _raw = html.unescape(body)\n'
+        '        if _raw.strip():\n'
+        '            _TR_SEQ[0] += 1\n'
+        '            _tr_id = str(_TR_SEQ[0])\n'
+        '            _TR_CACHE[_tr_id] = _raw\n'
+        '            while len(_TR_CACHE) > 50:\n'
+        '                _TR_CACHE.pop(next(iter(_TR_CACHE)))\n'
+        '        rows = [[InlineKeyboardButton("🗑️ 删除这封", callback_data=f"del:{midx}:{fidx}:{seq}:{page}")]]\n'
+        '        if _tr_id:\n'
+        '            rows.append([InlineKeyboardButton("🌐 翻译成中文", callback_data=f"tr:{_tr_id}")])\n'
+        '        rows.append([InlineKeyboardButton("↩️ 返回", callback_data=f"fld:{midx}:{fidx}:{page}")])\n'
+        '        await _cb_edit(query, text, InlineKeyboardMarkup(rows), parse_mode="HTML")')
+    if _old_mrows in src:
+        src = src.replace(_old_mrows, _new_mrows, 1)
+    else:
+        print("补丁停：_cb_show_mail 的 rows 对不上，一处都没改。")
+        sys.exit(1)
+    src += "\n# 看信翻译按钮\n"
 open(path, "w", encoding="utf-8").write(src)
-print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制")
+print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制 + 看信翻译按钮")
 PYEOF
 then
 echo "补丁失败，已恢复备份 $bak，main.py 没动。"
