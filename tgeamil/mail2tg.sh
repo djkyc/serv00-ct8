@@ -33,6 +33,7 @@
 # Telegram 命令：机器人除了推送，还能回命令。只认 TELEGRAM_CHAT_ID 一个人：
 # /ls 看邮箱和文件夹，/show 邮箱号 文件夹号 条数 看最近的信，
 # /del 邮箱号 文件夹号 序号 删信（要再发 /delok 确认，5 分钟内有效）。
+# 机器人菜单里每个文件夹的邮件列表页还有“🧹 清空这个文件夹”，点两次确认后清空整个文件夹。
 # 令牌存 ~/mail2tg/oauth_tokens.json（600），access token 约 1 小时过期时
 # 自动用 refresh_token 刷新；refresh token 被吊销/过期就用菜单 10 重新授权。
 # 授权前要先在 Microsoft Entra 自己注册一个应用（公开客户端，
@@ -661,7 +662,7 @@ return 0
 patch_main_py() {
 echo "给 main.py 打补丁：OAuth 登录 + 兼容轮询（不用 SEARCH/IDLE）+ Telegram 命令"
 if [ ! -f "$DIR/main.py" ]; then echo "没有 $DIR/main.py，先拉代码。"; return 1; fi
-if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
+if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
 local bak="$DIR/main.py.bak.$(date +%Y%m%d%H%M%S)"
 cp "$DIR/main.py" "$bak" || { echo "备份 main.py 失败，补丁没打。"; return 1; }
 if ! python3 - "$DIR" <<'PYEOF'
@@ -2546,7 +2547,7 @@ if "转发识别 Received 头" not in src:
 if "排版美化 验证码代码块" not in src:
     _anchor = "def fetch_email(server, msg_num, email_config, folder_name, retry_count=0):"
     if _anchor in src:
-        src = src.replace(_anchor, 'def _beautify_content(content):\n    """排版美化：正文里多余的空行压成最多一个，验证码用 <code> 包起来方便点按复制。"""\n    import re as _re\n    content = _re.sub(r"\\n{3,}", "\\n\\n", content)\n    content = _re.sub(r"(验证码[：:\\s]*)(\\d{4,8})", lambda m: m.group(1) + "<code>" + m.group(2) + "</code>", content)\n    content = _re.sub(r"(?m)^(\\d{4,8})$", lambda m: "<code>" + m.group(1) + "</code>", content)\n    return content\n\n\n' + _anchor, 1)
+        src = src.replace(_anchor, 'def _beautify_content(content):\n    """排版美化：正文里多余的空行压成最多一个，验证码用 <code> 包起来方便点按复制。"""\n    import re as _re\n    content = _re.sub(r"\\n{3,}", "\\n\\n", content)\n    content = _re.sub(r"(验证码[是为：:\\s]*)(\\d{4,8})", lambda m: m.group(1) + "<code>" + m.group(2) + "</code>", content)\n    content = _re.sub(r"(?m)^(\\d{4,8})$", lambda m: "<code>" + m.group(1) + "</code>", content)\n    return content\n\n\n' + _anchor, 1)
     _old = "        content = get_email_content(email_message)"
     if _old in src:
         src = src.replace(_old, _old + "\n        content = _beautify_content(content)", 1)
@@ -3442,8 +3443,368 @@ if "Outlook断连停轮询" not in src:
     if _old_msg34 in src:
         src = src.replace(_old_msg34, _new_msg34, 1)
     src += "\n# Outlook断连停轮询\n"
+# 35) 菜单一键清空文件夹：邮件列表页加“🧹 清空这个文件夹”按钮，点两次才删。
+#     用法：机器人 /menu → 邮箱 → 文件夹（收件箱）→ 邮件列表页点“🧹 清空这个文件夹”，
+#     看到总数再点“✅ 确认清空”。确认后把该文件夹全部邮件标 \Deleted 再 expunge，
+#     和单封删除同一路做法。Gmail 下 \Deleted 是进垃圾箱，其他家一般直接删掉，删前请确认。
+#     注意：patch_main_py 开头的“已打过跳过”要认这个标记，不然 s13 上重跑会直接跳过。
+if "一键清空文件夹" not in src:
+    _ok35 = True
+    # 35a) 邮件列表页加按钮（v3 分页版 _cb_show_folder，“返回文件夹”那行前面）
+    _old_back35 = '''        if nav:
+            rows.append(nav)
+        rows.append([InlineKeyboardButton("↩️ 返回文件夹", callback_data=f"mb:{midx}")])'''
+    if "empty:{midx}:{fidx}" not in src:
+        if _old_back35 in src:
+            src = src.replace(_old_back35, '''        if nav:
+            rows.append(nav)
+        rows.append([InlineKeyboardButton("🧹 清空这个文件夹", callback_data=f"empty:{midx}:{fidx}")])
+        rows.append([InlineKeyboardButton("↩️ 返回文件夹", callback_data=f"mb:{midx}")])''', 1)
+        else:
+            _ok35 = False
+    # 35b) 确认 + 执行两个函数，插在 _cb_show_unbind 前面（走单封删除同款写法）
+    if "def _cb_empty_confirm" not in src:
+        _empty_fns35 = r'''async def _cb_empty_confirm(query, midx, fidx):
+    email_config, err = _cmd_mailbox(str(midx))
+    if err:
+        await _cb_edit(query, err, InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回邮箱列表", callback_data="menu:ls")]]))
+        return
+    server = None
+    try:
+        server = _cmd_open(email_config)
+        folder, err = _cmd_resolve_folder(server, str(fidx))
+        if err:
+            await _cb_edit(query, err, InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回邮箱列表", callback_data="menu:ls")]]))
+            return
+        total = _selected_count(server, folder)
+        if total == 0:
+            await _cb_edit(query, f"{_folder_display_name(folder)} 里没有信，不用清空。",
+                           InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回文件夹", callback_data=f"mb:{midx}")]]))
+            return
+        text = (f"要清空这个文件夹吗？\n{email_config['EMAIL']} / {_folder_display_name(folder)}，共 {total} 封\n"
+                f"⚠️ 全部删掉，删完找不回来（Gmail 的进垃圾箱，其他邮箱一般直接删掉）。")
+        rows = [[InlineKeyboardButton("✅ 确认清空", callback_data=f"emptyok:{midx}:{fidx}")],
+                [InlineKeyboardButton("❌ 取消", callback_data=f"fld:{midx}:{fidx}")]]
+        await _cb_edit(query, text, InlineKeyboardMarkup(rows))
+    except Exception as e:
+        await _cb_edit(query, f"清空失败：{e}", InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回邮箱列表", callback_data="menu:ls")]]))
+    finally:
+        _cmd_close(server)
+
+
+async def _cb_empty_execute(query, midx, fidx):
+    email_config, err = _cmd_mailbox(str(midx))
+    if err:
+        await _cb_edit(query, err, InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回邮箱列表", callback_data="menu:ls")]]))
+        return
+    server = None
+    try:
+        server = _cmd_open(email_config)
+        folder, err = _cmd_resolve_folder(server, str(fidx))
+        if err:
+            await _cb_edit(query, err, InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回邮箱列表", callback_data="menu:ls")]]))
+            return
+        total = _selected_count(server, folder)
+        if total == 0:
+            await _cb_edit(query, f"{_folder_display_name(folder)} 已经是空的了。",
+                           InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回文件夹", callback_data=f"mb:{midx}")]]))
+            return
+        server.store(f"1:{total}", "+FLAGS", r"(\Deleted)")
+        server.expunge()
+        logger.info(f"主人清空文件夹：{email_config['EMAIL']} / {folder}，共 {total} 封")
+        await _cb_edit(query, f"清空了：{email_config['EMAIL']} / {_folder_display_name(folder)}，共删了 {total} 封",
+                       InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回文件夹", callback_data=f"mb:{midx}")]]))
+    except Exception as e:
+        await _cb_edit(query, f"清空失败：{e}", InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回邮箱列表", callback_data="menu:ls")]]))
+    finally:
+        _cmd_close(server)
+
+
+'''
+        _anchor35 = "async def _cb_show_unbind("
+        if _anchor35 in src:
+            src = src.replace(_anchor35, _empty_fns35 + _anchor35, 1)
+        else:
+            _ok35 = False
+    # 35c) 回调路由：empty / emptyok 插在 delok 路由后面（v3 分页版路由）
+    if 'kind == "empty"' not in src:
+        _old_route35 = '''        elif kind == "delok" and len(parts) in (4, 5):
+            await _cb_del_execute(q, int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]) if len(parts) == 5 else 1)'''
+        if _old_route35 in src:
+            src = src.replace(_old_route35, _old_route35 + '''
+        elif kind == "empty" and len(parts) == 3:
+            await _cb_empty_confirm(q, int(parts[1]), int(parts[2]))
+        elif kind == "emptyok" and len(parts) == 3:
+            await _cb_empty_execute(q, int(parts[1]), int(parts[2]))''', 1)
+        else:
+            _ok35 = False
+    if _ok35:
+        src += "\n# 一键清空文件夹\n"
+# 36) 2925 间歇登录失败提醒节流：2925 的 IMAP 时好时坏（2026-11-17 09:07/09:08/09:09
+# 都登录成功过），密码是对的，不用停轮询、不用解绑重绑。但它一抽风就连着 5 次登不上，
+# 成功一次又把 limit_notified 清掉，下次抽风又发一条“重试次数达到上限”，10 分钟刷一次。
+# 改成按时间节流：同一监听线程 6 小时内只发一次上限提醒，监听本身不停，恢复了照常收信。
+# 注意：不要把 "LOGIN failed." 加进 33) 的致命失败里——连续 5 次登录失败就停掉的话，
+# 一次短暂抽风就会把这个邮箱永久停掉，得手动重绑，错上加错。
+if "2925 间歇失败提醒节流" not in src:
+    _old_init36 = '    limit_notified = False  # 重试提醒只发一次：同一轮故障只通知一次，恢复后才重新通知\n'
+    _new_init36 = '    limit_notified = False  # 重试提醒只发一次：同一轮故障只通知一次，恢复后才重新通知\n    limit_alert_time = 0.0  # 上次发“重试上限”提醒的时间（time.monotonic），2925 间歇失败按 6 小时节流\n'
+    if _old_init36 in src:
+        src = src.replace(_old_init36, _new_init36, 1)
+    _old_guard36 = ('            if not limit_notified:\n'
+        '                asyncio.run(send_telegram_message(final_message))\n'
+        '                limit_notified = True\n')
+    _new_guard36 = ('            _now36 = time.monotonic()\n'
+        '            if _now36 - limit_alert_time >= 21600:  # 6 小时内只提醒一次，监听不停\n'
+        '                asyncio.run(send_telegram_message(final_message))\n'
+        '                limit_alert_time = _now36\n')
+    if _old_guard36 in src:
+        src = src.replace(_old_guard36, _new_guard36, 1)
+    src += "\n# 2925 间歇失败提醒节流\n"
+# 37) 邮件翻译按钮（Bing 网页翻译 = 微软翻译，Via 浏览器同款，不用 key 不用代理）：每封推到 TG 的
+# 邮件下面挂一个“🌐 翻译成中文”按钮，点一下才翻（省额度）。原理是 bing-translate-api 那套：
+# 先 GET bing.com/translator 从页面里抠 IG/IID/token/key（1 小时有效，缓存着用），再 POST 到
+# ttranslatev3（EPT 模式，单次最长 3000 字）。Edge 免 key 那条线已死（translate/auth 404），
+# Azure F0 要 key+绑卡，都不如这条。原文放进程内 _TR_CACHE（监听线程和命令机器人是同一个进程），
+# 只留最近 50 封，重启就清掉。token 拿不到或 401 时自动重取一次。
+if "邮件翻译按钮" not in src:
+    _tr_helpers = r'''# ---- 邮件翻译（Bing 网页翻译，微软翻译，不用 key） ----
+_TR_CACHE = {}
+_TR_SEQ = [0]
+_BING_TR = {'token': None, 'key': None, 'ig': None, 'iid': None, 'ts': 0}
+_BING_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36 Edg/153.0.0.0'
+
+def _bing_tr_token(force=False):
+    """从 bing.com/translator 页面取翻译 token（1 小时有效），缓存着用；force=True 强制重取。"""
+    import time, re, json as _json, urllib.request
+    now = time.time()
+    if not force and _BING_TR.get('token') and now - _BING_TR.get('ts', 0) < 3000:
+        return True
+    req = urllib.request.Request('https://www.bing.com/translator', headers={'User-Agent': _BING_UA})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        html = resp.read().decode('utf-8', errors='replace')
+    ig = re.search(r'IG:"([^"]+)"', html)
+    iid = re.search(r'data-iid="([^"]+)"', html)
+    aph = re.search(r'params_AbusePreventionHelper\s?=\s?([^\]]+\])', html)
+    if not (ig and iid and aph):
+        return False
+    key, token, expiry = _json.loads(aph.group(1))
+    _BING_TR.update({'token': token, 'key': key, 'ig': ig.group(1), 'iid': iid.group(1), 'ts': now})
+    return True
+
+
+def _bing_tr_once(text, to='zh-Hans'):
+    """调一次 ttranslatev3（EPT 模式，最长 3000 字），返回译文或 None。"""
+    import urllib.request, urllib.parse, json as _json
+    url = ('https://www.bing.com/ttranslatev3?isVertical=1&IG=' + _BING_TR['ig'] + '&IID=' + _BING_TR['iid'] + '&ref=TThis&edgepdftranslator=1')
+    body = urllib.parse.urlencode({
+        'fromLang': 'auto-detect', 'text': text, 'token': _BING_TR['token'],
+        'key': _BING_TR['key'], 'to': to, 'tryFetchingGenderDebiasedTranslations': 'true',
+    }).encode('utf-8')
+    req = urllib.request.Request(url, data=body, headers={
+        'User-Agent': _BING_UA, 'Referer': 'https://www.bing.com/translator',
+    })
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = _json.loads(resp.read().decode('utf-8'))
+    return (data[0].get('translations') or [{}])[0].get('text', '') or None
+
+
+def _ms_translate(text, to='zh-Hans'):
+    """用 Bing 网页翻译（微软翻译，Via 浏览器同款，不用 key 不用代理）。超 3000 字时分段翻。"""
+    try:
+        if not _bing_tr_token():
+            return None, "翻译失败：拿不到 Bing 翻译 token（Bing 可能改版了，稍后再试）。"
+        parts = []
+        for chunk in text.split('\n'):
+            while len(chunk) > 3000:
+                parts.append(chunk[:3000])
+                chunk = chunk[3000:]
+            parts.append(chunk)
+        outs = []
+        for part in parts:
+            if not part.strip():
+                outs.append(part)
+                continue
+            out = _bing_tr_once(part, to)
+            if out is None and _bing_tr_token(force=True):
+                out = _bing_tr_once(part, to)
+            if out is None:
+                return None, "翻译失败：Bing 没返回译文（可能限流，稍后再试）。"
+            outs.append(out)
+        return '\n'.join(outs), None
+    except Exception as e:
+        return None, f"翻译失败：{e}。"
+
+
+async def _cb_translate(query, tr_id):
+    raw = _TR_CACHE.get(tr_id)
+    if not raw:
+        await _cb_edit(query, "这封邮件的原文找不到了（机器人重启过就清掉了），等下一封再点翻译。", _menu_keyboard())
+        return
+    await _cb_answer(query, "翻译中…")
+    text, err = _ms_translate(raw)
+    if err or not text:
+        await _cb_edit(query, err or "翻译失败。", _menu_keyboard())
+        return
+    try:
+        await query.message.reply_text(f"🌐 翻译（中文）：\n{text}")
+    except Exception as e:
+        await _cb_edit(query, f"翻译好了但发不出来：{e}", _menu_keyboard())
+        return
+    await _cb_answer(query, "翻译好了。")
+
+
+'''
+    if "async def send_telegram_message" not in src:
+        print("补丁停：找不到 send_telegram_message，一处都没改。")
+        sys.exit(1)
+    src = src.replace("async def send_telegram_message", _tr_helpers + "async def send_telegram_message", 1)
+    _old_sig = "async def send_telegram_message(message, is_junk=False):"
+    if _old_sig in src:
+        src = src.replace(_old_sig, "async def send_telegram_message(message, is_junk=False, tr_id=None):", 1)
+    _old_send = "    await app.bot.send_message(chat_id=TELEGRAM_CHAT_ID, text=message, parse_mode='HTML')"
+    _new_send = ("    _tr_markup = None\n"
+        "    if tr_id:\n"
+        "        try:\n"
+        "            from telegram import InlineKeyboardButton as _TrBtn, InlineKeyboardMarkup as _TrMark\n"
+        "            _tr_markup = _TrMark([[_TrBtn(\"🌐 翻译成中文\", callback_data=f\"tr:{tr_id}\")]])\n"
+        "        except Exception:\n"
+        "            _tr_markup = None\n"
+        "    await app.bot.send_message(chat_id=TELEGRAM_CHAT_ID, text=message, parse_mode='HTML', reply_markup=_tr_markup)")
+    if _old_send in src:
+        src = src.replace(_old_send, _new_send, 1)
+    _old_fetch = ('        is_junk = folder_name.lower() != "inbox"\n'
+        '        logger.debug(f"is_junk = {is_junk},folder_name = {folder_name}")\n'
+        '        loop = asyncio.new_event_loop()\n'
+        '        t = threading.Thread(target=run_in_thread, args=(loop, send_telegram_message(message,is_junk)))\n'
+        '        t.start()\n'
+        '        t.join()')
+    _new_fetch = ('        is_junk = folder_name.lower() != "inbox"\n'
+        '        logger.debug(f"is_junk = {is_junk},folder_name = {folder_name}")\n'
+        '        _tr_id = None\n'
+        '        try:\n'
+        '            _TR_SEQ[0] += 1\n'
+        '            _tr_id = str(_TR_SEQ[0])\n'
+        '            _TR_CACHE[_tr_id] = html.unescape(content)\n'
+        '            while len(_TR_CACHE) > 50:\n'
+        '                _TR_CACHE.pop(next(iter(_TR_CACHE)))\n'
+        '        except Exception:\n'
+        '            _tr_id = None\n'
+        '        loop = asyncio.new_event_loop()\n'
+        '        t = threading.Thread(target=run_in_thread, args=(loop, send_telegram_message(message,is_junk,_tr_id)))\n'
+        '        t.start()\n'
+        '        t.join()')
+    if _old_fetch in src:
+        src = src.replace(_old_fetch, _new_fetch, 1)
+    _old_cb = ('        elif kind == "rmok" and len(parts) == 2:\n'
+        '            await _cb_unbind_execute(q, int(parts[1]))')
+    _new_cb = ('        elif kind == "rmok" and len(parts) == 2:\n'
+        '            await _cb_unbind_execute(q, int(parts[1]))\n'
+        '        elif kind == "tr" and len(parts) == 2:\n'
+        '            await _cb_translate(q, parts[1])')
+    if _old_cb in src:
+        src = src.replace(_old_cb, _new_cb, 1)
+    src += "\n# 邮件翻译按钮\n"
+# 38) 文件夹只留三个：收件箱 / 垃圾邮件箱 / 归档，统一名字，其余（已发送、草稿、已删除、星标、
+# 所有邮件、重要等）不显示。垃圾邮件箱取厂商过滤的那一个：Gmail 是 [Gmail]/垃圾邮件，Outlook 是
+# Junk Email，其余是 Junk/Spam/垃圾箱。归档：Gmail 是 [Gmail]/所有邮件，其余是 Archive/归档。
+# 按钮仍用原始序号，_cmd_resolve_folder 不用改；同类重复的只留第一个。
+if "文件夹只留三个" not in src:
+    _fk_helpers = '''def _folder_kind(name):
+    """文件夹归类：inbox / spam / archive，其余返回 None（不显示）。"""
+    base = (name or '').split('/')[-1].strip().lower()
+    if base in ('inbox', '收件箱'):
+        return 'inbox'
+    if base in ('spam', 'junk', 'junk email', '垃圾箱', '垃圾邮件', '垃圾邮件箱'):
+        return 'spam'
+    if base in ('archive', 'all mail', '所有邮件', '归档', '存档'):
+        return 'archive'
+    return None
+
+
+'''
+    if "async def _cb_show_folders" not in src:
+        print("补丁停：找不到 _cb_show_folders，一处都没改。")
+        sys.exit(1)
+    src = src.replace("async def _cb_show_folders", _fk_helpers + "async def _cb_show_folders", 1)
+    _old_fk = ('        names = _cmd_folders(server)\n'
+        '        rows = []\n'
+        '        for i, name in enumerate(names, 1):\n'
+        '            rows.append([InlineKeyboardButton(f"{name}", callback_data=f"fld:{midx}:{i}")])')
+    _new_fk = ('        names = _cmd_folders(server)\n'
+        '        rows = []\n'
+        '        _seen_kind = set()\n'
+        '        for i, name in enumerate(names, 1):\n'
+        '            kind = _folder_kind(name)\n'
+        '            if not kind or kind in _seen_kind:\n'
+        '                continue\n'
+        '            _seen_kind.add(kind)\n'
+        '            label = {\'inbox\': \'📥 收件箱\', \'spam\': \'🗑️ 垃圾邮件箱\', \'archive\': \'📦 归档\'}[kind]\n'
+        '            rows.append([InlineKeyboardButton(label, callback_data=f"fld:{midx}:{i}")])')
+    if _old_fk in src:
+        src = src.replace(_old_fk, _new_fk, 1)
+    src += "\n# 文件夹只留三个\n"
+# 39) 看信正文链接可点 + 验证码可点复制：_cb_show_mail 用 parse_mode='HTML' 发，主题/发件人/日期先
+# escape，正文先过 _beautify_content（验证码包 <code>，点一下复制），再过 _linkify_html（URL 换成
+# <a href>，点一下直接在 TG 内嵌浏览器打开；想复制的话长按消息也能复制全文）。
+# 正文是 get_email_content 出来的转义纯文本，直接嵌 HTML 没问题。_cb_edit 加兜底：HTML 解析失败时
+# 去掉标签按纯文本重发一次，别让消息发不出来。
+if "看信正文链接可点" not in src:
+    _lk_helpers = '''def _linkify_html(text):
+    """把纯文本里的 URL 换成 Telegram 可点的 <a href>；正文已经 escape 过，&amp; 在 href 里会被正常解码。"""
+    import re as _re
+    def _repl(m):
+        url = m.group(0)
+        trail = ''
+        while url and url[-1] in '.,;:!?':
+            trail = url[-1] + trail
+            url = url[:-1]
+        if url.endswith(')') and '(' not in url:
+            trail = ')' + trail
+            url = url[:-1]
+        href = url if url.startswith('http') else 'https://' + url
+        return f'<a href="{href}">{url}</a>' + trail
+    return _re.sub(r"https?://[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+|www\.[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+", _repl, text)
+
+
+'''
+    if "async def _cb_show_mail" not in src:
+        print("补丁停：找不到 _cb_show_mail，一处都没改。")
+        sys.exit(1)
+    src = src.replace("async def _cb_show_mail", _lk_helpers + "async def _cb_show_mail", 1)
+    _old_edit = ('async def _cb_edit(query, text, markup=None, parse_mode=None):\n'
+        '    try:\n'
+        '        await query.edit_message_text(text, reply_markup=markup, parse_mode=parse_mode)\n'
+        '    except Exception:\n'
+        '        pass')
+    _new_edit = ('async def _cb_edit(query, text, markup=None, parse_mode=None):\n'
+        '    try:\n'
+        '        await query.edit_message_text(text, reply_markup=markup, parse_mode=parse_mode)\n'
+        '    except Exception:\n'
+        '        if parse_mode:\n'
+        '            try:\n'
+        '                import re as _re\n'
+        '                plain = _re.sub(r\'<[^>]+>\', \'\', text)\n'
+        '                await query.edit_message_text(plain, reply_markup=markup)\n'
+        '            except Exception:\n'
+        '                pass')
+    if _old_edit in src:
+        src = src.replace(_old_edit, _new_edit, 1)
+    _old_mail = '        text = f"主题：{subject}\\n发件人：{sender}\\n日期：{date}\\n\\n{body[:2500]}"'
+    _new_mail = '        text = f"主题：{html.escape(subject)}\\n发件人：{html.escape(sender)}\\n日期：{html.escape(date)}\\n\\n{_linkify_html(_beautify_content(body[:2500]))}"'
+    if _old_mail in src:
+        src = src.replace(_old_mail, _new_mail, 1)
+    _old_rows = ('        rows = [[InlineKeyboardButton("🗑️ 删除这封", callback_data=f"del:{midx}:{fidx}:{seq}")],\n'
+        '                [InlineKeyboardButton("↩️ 返回", callback_data=f"fld:{midx}:{fidx}")]]\n'
+        '        await _cb_edit(query, text, InlineKeyboardMarkup(rows))')
+    _new_rows = ('        rows = [[InlineKeyboardButton("🗑️ 删除这封", callback_data=f"del:{midx}:{fidx}:{seq}")],\n'
+        '                [InlineKeyboardButton("↩️ 返回", callback_data=f"fld:{midx}:{fidx}")]]\n'
+        '        await _cb_edit(query, text, InlineKeyboardMarkup(rows), parse_mode="HTML")')
+    if _old_rows in src:
+        src = src.replace(_old_rows, _new_rows, 1)
+    src += "\n# 看信正文链接可点\n"
 open(path, "w", encoding="utf-8").write(src)
-print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件")
+print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制")
 PYEOF
 then
 echo "补丁失败，已恢复备份 $bak，main.py 没动。"
@@ -4751,7 +5112,7 @@ pause
 0)
 if [ "$UNINSTALLED" -eq 1 ]; then
 echo "退出。已经删除清理了，欢迎再次使用："
-echo "curl -Ls https://raw.githubusercontent.com/djkyc/serv00-ct8/refs/heads/main/tgeamil/mail2tg.sh -o ~/mail2tg.sh && chmod +x ~/mail2tg.sh && bash ~/mail2tg.sh"
+echo "curl -Ls https://raw.githubusercontent.com/djkyc/serv00-ct8/refs/heads/main/tgeamil/mail2tg.sh -o ~/mail2tg.sh && chmod +x ~/mail2tg.sh && ./mail2tg.sh"
 else
 echo -e "退出。以后输入 \033[1;32mtge\033[0m 可再次呼出菜单。"
 fi
