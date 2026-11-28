@@ -662,7 +662,7 @@ return 0
 patch_main_py() {
 echo "给 main.py 打补丁：OAuth 登录 + 兼容轮询（不用 SEARCH/IDLE）+ Telegram 命令"
 if [ ! -f "$DIR/main.py" ]; then echo "没有 $DIR/main.py，先拉代码。"; return 1; fi
-if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py" && grep -q "看信翻译按钮" "$DIR/main.py" && grep -q "翻译提速分块" "$DIR/main.py" && grep -q "翻译 token 后台预取" "$DIR/main.py" && grep -q "翻译消息加返回按钮" "$DIR/main.py" && grep -q "当前页面翻" "$DIR/main.py" && grep -q "清除聊天记录" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
+if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py" && grep -q "看信翻译按钮" "$DIR/main.py" && grep -q "翻译提速分块" "$DIR/main.py" && grep -q "翻译 token 后台预取" "$DIR/main.py" && grep -q "翻译消息加返回按钮" "$DIR/main.py" && grep -q "当前页面翻" "$DIR/main.py" && grep -q "清除聊天记录" "$DIR/main.py" && grep -q "调整顺序" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
 local bak="$DIR/main.py.bak.$(date +%Y%m%d%H%M%S)"
 cp "$DIR/main.py" "$bak" || { echo "备份 main.py 失败，补丁没打。"; return 1; }
 if ! python3 - "$DIR" <<'PYEOF'
@@ -4191,8 +4191,89 @@ async def _cb_clear_execute(query):
         sys.exit(1)
     src += "\n# 清除聊天记录\n"
     src += "\n# 清除聊天记录\n"
+# 46) 邮箱列表支持调顺序（2026-11-28 用户：菜单不支持拖放换位置）。
+# Telegram inline 键盘没有拖放，只能用 ⬆️⬇️：邮箱列表加“🔀 调整顺序”，点进去每行
+# 有 ⬆️⬇️，点一下上移/下移一位，改完点 ✅ 完成。顺序存在 config.py 的 EMAILS 里，
+# 用现成的 _rewrite_config_py 重写（解绑邮箱就是用它，原子替换+权限 600+编译校验）。
+# 监听线程按邮箱地址认邮箱，不按序号，所以换顺序不影响正在跑的监听。
+if "调整顺序" not in src:
+    _reorder_helpers = '''async def _cb_show_reorder(query):
+    """调顺序页：全部邮箱一页显示，每行 ⬆️⬇️ 移一位，改完点 ✅ 完成。"""
+    config = load_config()
+    rows = []
+    for i, e in enumerate(config.EMAILS, 1):
+        rows.append([
+            InlineKeyboardButton(f"{i}. {e['EMAIL']}", callback_data="mv:noop"),
+            InlineKeyboardButton("⬆️", callback_data=f"mv:up:{i}"),
+            InlineKeyboardButton("⬇️", callback_data=f"mv:down:{i}"),
+        ])
+    rows.append([InlineKeyboardButton("✅ 完成", callback_data="mv:done")])
+    await _cb_edit(query, "🔀 调整顺序：点 ⬆️ 上移一位，⬇️ 下移一位，改完点 ✅ 完成。", InlineKeyboardMarkup(rows))
+
+async def _cb_reorder_move(query, midx, direction):
+    config = load_config()
+    n = len(config.EMAILS)
+    try:
+        idx = int(midx) - 1
+    except Exception:
+        await _cb_answer(query, "邮箱号不对。")
+        return
+    if idx < 0 or idx >= n:
+        await _cb_answer(query, "没有这个邮箱。")
+        return
+    if direction == 'up' and idx == 0:
+        await _cb_answer(query, "已经在最上面了。")
+        return
+    if direction == 'down' and idx == n - 1:
+        await _cb_answer(query, "已经在最下面了。")
+        return
+    emails = list(config.EMAILS)
+    j = idx - 1 if direction == 'up' else idx + 1
+    emails[idx], emails[j] = emails[j], emails[idx]
+    try:
+        _rewrite_config_py(emails)
+    except Exception as e:
+        await _cb_edit(query, f"写配置失败，没换位置：{e}", _menu_keyboard())
+        return
+    await _cb_show_reorder(query)
+    await _cb_answer(query, "已移动。")
+
+
+'''
+    if "async def _cb_show_mailboxes" not in src:
+        print("补丁停：找不到 _cb_show_mailboxes，一处都没改。")
+        sys.exit(1)
+    src = src.replace("async def _cb_show_mailboxes", _reorder_helpers + "async def _cb_show_mailboxes", 1)
+    _old_mblist = ('    rows.append([InlineKeyboardButton("↩️ 返回菜单", callback_data="menu")])\n'
+        '    title = "📮 邮箱列表（点一个进文件夹）："')
+    _new_mblist = ('    rows.append([InlineKeyboardButton("🔀 调整顺序", callback_data="menu:reorder"),\n'
+        '                   InlineKeyboardButton("↩️ 返回菜单", callback_data="menu")])\n'
+        '    title = "📮 邮箱列表（点一个进文件夹）："')
+    if _old_mblist in src:
+        src = src.replace(_old_mblist, _new_mblist, 1)
+    else:
+        print("补丁停：_cb_show_mailboxes 的返回菜单行对不上，一处都没改。")
+        sys.exit(1)
+    _old_mb = ('        elif kind == "mb" and len(parts) == 2:\n'
+        '            await _cb_show_folders(q, int(parts[1]))')
+    _new_mb = ('        elif kind == "mb" and len(parts) == 2:\n'
+        '            await _cb_show_folders(q, int(parts[1]))\n'
+        '        elif data == "menu:reorder":\n'
+        '            await _cb_show_reorder(q)\n'
+        '        elif data == "mv:noop":\n'
+        '            await _cb_answer(q, "点 ⬆️⬇️ 移动这个邮箱。")\n'
+        '        elif kind == "mv" and len(parts) == 3 and parts[1] in ("up", "down"):\n'
+        '            await _cb_reorder_move(q, int(parts[2]), parts[1])\n'
+        '        elif data == "mv:done":\n'
+        '            await _cb_show_mailboxes(q, 1)')
+    if _old_mb in src:
+        src = src.replace(_old_mb, _new_mb, 1)
+    else:
+        print("补丁停：on_callback 的 mb 分支对不上，一处都没改。")
+        sys.exit(1)
+    src += "\n# 调整顺序\n"
 open(path, "w", encoding="utf-8").write(src)
-print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制 + 看信翻译按钮 + 翻译提速分块 + 翻译 token 后台预取 + 翻译消息加返回按钮 + 当前页面翻 + 清除聊天记录")
+print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制 + 看信翻译按钮 + 翻译提速分块 + 翻译 token 后台预取 + 翻译消息加返回按钮 + 当前页面翻 + 清除聊天记录 + 调整顺序")
 PYEOF
 then
 echo "补丁失败，已恢复备份 $bak，main.py 没动。"
