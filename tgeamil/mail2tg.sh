@@ -662,7 +662,7 @@ return 0
 patch_main_py() {
 echo "给 main.py 打补丁：OAuth 登录 + 兼容轮询（不用 SEARCH/IDLE）+ Telegram 命令"
 if [ ! -f "$DIR/main.py" ]; then echo "没有 $DIR/main.py，先拉代码。"; return 1; fi
-if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py" && grep -q "看信翻译按钮" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
+if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py" && grep -q "看信翻译按钮" "$DIR/main.py" && grep -q "翻译提速分块" "$DIR/main.py" && grep -q "翻译 token 后台预取" "$DIR/main.py" && grep -q "翻译消息加返回按钮" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
 local bak="$DIR/main.py.bak.$(date +%Y%m%d%H%M%S)"
 cp "$DIR/main.py" "$bak" || { echo "备份 main.py 失败，补丁没打。"; return 1; }
 if ! python3 - "$DIR" <<'PYEOF'
@@ -3877,8 +3877,90 @@ if "看信翻译按钮" not in src:
         print("补丁停：_cb_show_mail 的 rows 对不上，一处都没改。")
         sys.exit(1)
     src += "\n# 看信翻译按钮\n"
+# 41) 翻译提速：_ms_translate 不要逐行调 Bing（2026-11-28 用户反馈“点了反应太慢”）。
+# 实测：2399 字、30 行的信逐行翻要 33.8 秒（每行一次 POST，约 1 秒/行）。
+# 改成按 3000 字分块翻（不断行、不断句，尽量在换行处断），2500 字只要 1 次请求，约 2-3 秒。
+if "翻译提速分块" not in src:
+    _old_split = ('        parts = []\n'
+        '        for chunk in text.split(\'\\n\'):\n'
+        '            while len(chunk) > 3000:\n'
+        '                parts.append(chunk[:3000])\n'
+        '                chunk = chunk[3000:]\n'
+        '            parts.append(chunk)\n'
+        '        outs = []\n'
+        '        for part in parts:')
+    _new_split = ('        chunks = []\n'
+        '        rest = text\n'
+        '        while rest:\n'
+        '            if len(rest) <= 3000:\n'
+        '                chunks.append(rest)\n'
+        '                break\n'
+        '            cut = rest.rfind(\'\\n\', 0, 3000)\n'
+        '            if cut < 1500:\n'
+        '                cut = 3000\n'
+        '            chunks.append(rest[:cut])\n'
+        '            rest = rest[cut:]\n'
+        '            if rest.startswith(\'\\n\'):\n'
+        '                rest = rest[1:]\n'
+        '        outs = []\n'
+        '        for part in chunks:')
+    if _old_split in src:
+        src = src.replace(_old_split, _new_split, 1)
+    else:
+        print("补丁停：_ms_translate 的分行代码对不上，一处都没改。")
+        sys.exit(1)
+    src += "\n# 翻译提速分块\n"
+# 42) 翻译 token 后台预取：机器人启动时先把 Bing 翻译 token 拿好缓存着（2026-11-28）。
+# 第一次点翻译要拉整个 Bing 翻译页（约 5 秒），预取后用户点翻译只剩一次 POST（约 2 秒）。
+if "翻译 token 后台预取" not in src:
+    _old_bot = ('def run_command_bot():\n'
+        '    # Telegram 命令机器人，和 IMAP 监听线程一起跑；断了 30 秒后自己重连。\n'
+        '    while True:')
+    _new_bot = ('def run_command_bot():\n'
+        '    # Telegram 命令机器人，和 IMAP 监听线程一起跑；断了 30 秒后自己重连。\n'
+        '    # 翻译 token 后台预取：启动就先把 Bing 翻译 token 拿好缓存着，用户点翻译时\n'
+        '    # 就不用等拉整个 Bing 翻译页（约 5 秒），只剩一次 POST。\n'
+        '    try:\n'
+        '        threading.Thread(target=_bing_tr_token, daemon=True).start()\n'
+        '    except Exception:\n'
+        '        pass\n'
+        '    while True:')
+    if _old_bot in src:
+        src = src.replace(_old_bot, _new_bot, 1)
+    else:
+        print("补丁停：run_command_bot 开头对不上，一处都没改。")
+        sys.exit(1)
+    src += "\n# 翻译 token 后台预取\n"
+# 43) 翻译消息加“返回”按钮（2026-11-28 用户反馈“翻译后没有按键怎么返回”）。
+# 翻译是新发一条回复消息，上面没按钮，用户不知道怎么回。修法：翻译回复挂一个
+# “↩️ 返回”按钮（callback_data="trback"），点一下删掉这条翻译，露出下面原来的邮件。
+if "翻译消息加返回按钮" not in src:
+    _old_tr = '        await query.message.reply_text(f"🌐 翻译（中文）：\\n{text}")'
+    _new_tr = ('        await query.message.reply_text(f"🌐 翻译（中文）：\\n{text}",\n'
+        '            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回", callback_data="trback")]]))')
+    if _old_tr in src:
+        src = src.replace(_old_tr, _new_tr, 1)
+    else:
+        print("补丁停：_cb_translate 的 reply_text 对不上，一处都没改。")
+        sys.exit(1)
+    _old_trb = ('        elif kind == "tr" and len(parts) == 2:\n'
+        '            await _cb_translate(q, parts[1])')
+    _new_trb = ('        elif kind == "tr" and len(parts) == 2:\n'
+        '            await _cb_translate(q, parts[1])\n'
+        '        elif data == "trback":\n'
+        '            try:\n'
+        '                await q.message.delete()\n'
+        '            except Exception:\n'
+        '                pass\n'
+        '            await _cb_answer(q, "已返回。")')
+    if _old_trb in src:
+        src = src.replace(_old_trb, _new_trb, 1)
+    else:
+        print("补丁停：on_callback 的 tr 分支对不上，一处都没改。")
+        sys.exit(1)
+    src += "\n# 翻译消息加返回按钮\n"
 open(path, "w", encoding="utf-8").write(src)
-print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制 + 看信翻译按钮")
+print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制 + 看信翻译按钮 + 翻译提速分块 + 翻译 token 后台预取 + 翻译消息加返回按钮")
 PYEOF
 then
 echo "补丁失败，已恢复备份 $bak，main.py 没动。"
