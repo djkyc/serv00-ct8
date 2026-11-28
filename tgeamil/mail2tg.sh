@@ -662,7 +662,7 @@ return 0
 patch_main_py() {
 echo "给 main.py 打补丁：OAuth 登录 + 兼容轮询（不用 SEARCH/IDLE）+ Telegram 命令"
 if [ ! -f "$DIR/main.py" ]; then echo "没有 $DIR/main.py，先拉代码。"; return 1; fi
-if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py" && grep -q "看信翻译按钮" "$DIR/main.py" && grep -q "翻译提速分块" "$DIR/main.py" && grep -q "翻译 token 后台预取" "$DIR/main.py" && grep -q "翻译消息加返回按钮" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
+if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py" && grep -q "看信翻译按钮" "$DIR/main.py" && grep -q "翻译提速分块" "$DIR/main.py" && grep -q "翻译 token 后台预取" "$DIR/main.py" && grep -q "翻译消息加返回按钮" "$DIR/main.py" && grep -q "当前页面翻" "$DIR/main.py" && grep -q "清除聊天记录" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
 local bak="$DIR/main.py.bak.$(date +%Y%m%d%H%M%S)"
 cp "$DIR/main.py" "$bak" || { echo "备份 main.py 失败，补丁没打。"; return 1; }
 if ! python3 - "$DIR" <<'PYEOF'
@@ -3959,8 +3959,240 @@ if "翻译消息加返回按钮" not in src:
         print("补丁停：on_callback 的 tr 分支对不上，一处都没改。")
         sys.exit(1)
     src += "\n# 翻译消息加返回按钮\n"
+# 44) 翻译改成在当前页面翻（2026-11-28 用户要求）。
+# 看信页点翻译不再另开一条回复：_TR_CACHE 存 dict（原文 + 邮箱/文件夹/序号/页码 +
+# 原文渲染好的文本 + 主题/发件人/日期），_cb_translate 直接改当前消息，按钮换成
+# 查看原文/删除这封/返回；点“查看原文”切回原文。推送（新邮件通知）那条路的缓存还是
+# 纯字符串，_cb_translate 按类型区分，老办法新发一条回复（带返回按钮）。
+if "当前页面翻" not in src:
+    _old_cache = ('        _tr_id = None\n'
+        '        _raw = html.unescape(body)\n'
+        '        if _raw.strip():\n'
+        '            _TR_SEQ[0] += 1\n'
+        '            _tr_id = str(_TR_SEQ[0])\n'
+        '            _TR_CACHE[_tr_id] = _raw\n'
+        '            while len(_TR_CACHE) > 50:\n'
+        '                _TR_CACHE.pop(next(iter(_TR_CACHE)))')
+    _new_cache = ('        _tr_id = None\n'
+        '        _raw = html.unescape(body)\n'
+        '        if _raw.strip():\n'
+        '            _TR_SEQ[0] += 1\n'
+        '            _tr_id = str(_TR_SEQ[0])\n'
+        '            _TR_CACHE[_tr_id] = {\'raw\': _raw, \'midx\': midx, \'fidx\': fidx, \'seq\': seq, \'page\': page,\n'
+        '                                  \'orig\': text, \'subj\': html.escape(subject),\n'
+        '                                  \'sender\': html.escape(sender), \'date\': html.escape(date)}\n'
+        '            while len(_TR_CACHE) > 50:\n'
+        '                _TR_CACHE.pop(next(iter(_TR_CACHE)))')
+    if _old_cache in src:
+        src = src.replace(_old_cache, _new_cache, 1)
+    else:
+        print("补丁停：_cb_show_mail 存缓存那段对不上，一处都没改。")
+        sys.exit(1)
+    _old_tr = ('async def _cb_translate(query, tr_id):\n'
+        '    raw = _TR_CACHE.get(tr_id)\n'
+        '    if not raw:\n'
+        '        await _cb_edit(query, "这封邮件的原文找不到了（机器人重启过就清掉了），等下一封再点翻译。", _menu_keyboard())\n'
+        '        return\n'
+        '    await _cb_answer(query, "翻译中…")\n'
+        '    text, err = _ms_translate(raw)\n'
+        '    if err or not text:\n'
+        '        await _cb_edit(query, err or "翻译失败。", _menu_keyboard())\n'
+        '        return\n'
+        '    try:\n'
+        '        await query.message.reply_text(f"🌐 翻译（中文）：\\n{text}",\n'
+        '            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回", callback_data="trback")]]))\n'
+        '    except Exception as e:\n'
+        '        await _cb_edit(query, f"翻译好了但发不出来：{e}", _menu_keyboard())\n'
+        '        return\n'
+        '    await _cb_answer(query, "翻译好了。")')
+    _new_tr = ('async def _cb_translate(query, tr_id):\n'
+        '    item = _TR_CACHE.get(tr_id)\n'
+        '    if not item:\n'
+        '        await _cb_edit(query, "这封邮件的原文找不到了（机器人重启过就清掉了），等下一封再点翻译。", _menu_keyboard())\n'
+        '        return\n'
+        '    # 看信页：item 是 dict，带上下文，直接改当前消息，按钮换成 查看原文/删除/返回\n'
+        '    if isinstance(item, dict):\n'
+        '        await _cb_answer(query, "翻译中…")\n'
+        '        text, err = _ms_translate(item[\'raw\'])\n'
+        '        if err or not text:\n'
+        '            await _cb_edit(query, err or "翻译失败。", _menu_keyboard())\n'
+        '            return\n'
+        '        tr_text = (f"主题：{item[\'subj\']}\\n发件人：{item[\'sender\']}\\n日期：{item[\'date\']}\\n\\n"\n'
+        '                   f"🌐 翻译（中文）：\\n{_linkify_html(_beautify_content(html.escape(text)))}")\n'
+        '        rows = [[InlineKeyboardButton("查看原文", callback_data=f"trorig:{tr_id}")],\n'
+        '                [InlineKeyboardButton("🗑️ 删除这封", callback_data=f"del:{item[\'midx\']}:{item[\'fidx\']}:{item[\'seq\']}:{item[\'page\']}")],\n'
+        '                [InlineKeyboardButton("↩️ 返回", callback_data=f"fld:{item[\'midx\']}:{item[\'fidx\']}:{item[\'page\']}")]]\n'
+        '        await _cb_edit(query, tr_text, InlineKeyboardMarkup(rows), parse_mode="HTML")\n'
+        '        await _cb_answer(query, "翻译好了。")\n'
+        '        return\n'
+        '    # 推送：item 是原文字符串，老办法，新发一条回复\n'
+        '    raw = item\n'
+        '    await _cb_answer(query, "翻译中…")\n'
+        '    text, err = _ms_translate(raw)\n'
+        '    if err or not text:\n'
+        '        await _cb_edit(query, err or "翻译失败。", _menu_keyboard())\n'
+        '        return\n'
+        '    try:\n'
+        '        await query.message.reply_text(f"🌐 翻译（中文）：\\n{text}",\n'
+        '            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("↩️ 返回", callback_data="trback")]]))\n'
+        '    except Exception as e:\n'
+        '        await _cb_edit(query, f"翻译好了但发不出来：{e}", _menu_keyboard())\n'
+        '        return\n'
+        '    await _cb_answer(query, "翻译好了。")\n'
+        '\n'
+        '\n'
+        'async def _cb_translate_orig(query, tr_id):\n'
+        '    """点“查看原文”，把当前消息切回原文，按钮换回 删除/翻译/返回。"""\n'
+        '    item = _TR_CACHE.get(tr_id)\n'
+        '    if not isinstance(item, dict):\n'
+        '        await _cb_edit(query, "这封邮件的原文找不到了（机器人重启过就清掉了）。", _menu_keyboard())\n'
+        '        return\n'
+        '    rows = [[InlineKeyboardButton("🗑️ 删除这封", callback_data=f"del:{item[\'midx\']}:{item[\'fidx\']}:{item[\'seq\']}:{item[\'page\']}")],\n'
+        '            [InlineKeyboardButton("🌐 翻译成中文", callback_data=f"tr:{tr_id}")],\n'
+        '            [InlineKeyboardButton("↩️ 返回", callback_data=f"fld:{item[\'midx\']}:{item[\'fidx\']}:{item[\'page\']}")]]\n'
+        '    await _cb_edit(query, item[\'orig\'], InlineKeyboardMarkup(rows), parse_mode="HTML")\n'
+        '    await _cb_answer(query, "已切回原文。")')
+    if _old_tr in src:
+        src = src.replace(_old_tr, _new_tr, 1)
+    else:
+        print("补丁停：_cb_translate 对不上，一处都没改。")
+        sys.exit(1)
+    _old_trb = ('        elif kind == "tr" and len(parts) == 2:\n'
+        '            await _cb_translate(q, parts[1])')
+    _new_trb = ('        elif kind == "tr" and len(parts) == 2:\n'
+        '            await _cb_translate(q, parts[1])\n'
+        '        elif kind == "trorig" and len(parts) == 2:\n'
+        '            await _cb_translate_orig(q, parts[1])')
+    if _old_trb in src:
+        src = src.replace(_old_trb, _new_trb, 1)
+    else:
+        print("补丁停：on_callback 的 tr 分支对不上，一处都没改。")
+        sys.exit(1)
+    src += "\n# 当前页面翻\n"
+# 45) TG 菜单加“清除聊天记录”（2026-11-28 用户要求）。
+# 原理：机器人记下它发的和用户发的每条消息 ID（~/mail2tg/msg_ids.json，只留最近 1000 条），
+# 点清除时逐条调 delete_message 删掉。Bot API 只能删 48 小时内的消息，超时的删不掉，
+# 只能在 Telegram 里长按手动删或用“清空历史记录”。机器人重启不影响（ID 存在文件里）。
+# 注意：当前这条确认消息不删，删完直接改它显示结果。
+if "清除聊天记录" not in src:
+    _clr_helpers = '''# ---- 清除聊天记录：记消息 ID ----
+_MSG_IDS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "msg_ids.json")
+_MSG_IDS_LOCK = threading.Lock()
+
+def _load_msg_ids():
+    import json
+    try:
+        with open(_MSG_IDS_FILE, encoding="utf-8") as f:
+            ids = json.load(f)
+        return [int(i) for i in ids if isinstance(i, int)]
+    except Exception:
+        return []
+
+def _save_msg_ids(ids):
+    import json
+    try:
+        with _MSG_IDS_LOCK:
+            with open(_MSG_IDS_FILE, "w", encoding="utf-8") as f:
+                json.dump(ids[-1000:], f)
+    except Exception:
+        pass
+
+def _track_msg_id(mid):
+    try:
+        ids = _load_msg_ids()
+        if mid not in ids:
+            ids.append(int(mid))
+        _save_msg_ids(ids)
+    except Exception:
+        pass
+
+async def _track_incoming(update, context):
+    """记下用户发来的每条消息 ID（清除聊天记录时一起删）。不拦其他 handler。"""
+    try:
+        if update and update.message:
+            _track_msg_id(update.message.message_id)
+    except Exception:
+        pass
+
+async def _cb_clear_confirm(query):
+    rows = [[InlineKeyboardButton("✅ 确定清除", callback_data="clear:yes")],
+            [InlineKeyboardButton("❌ 取消", callback_data="clear:no")]]
+    await _cb_edit(query, "确定要清除和机器人的全部聊天记录吗？\\n\\n机器人会删掉它能删的消息（48 小时内的，机器人发的和你发的）。超过 48 小时的删不掉，只能在 Telegram 里长按消息手动删或用“清空历史记录”。", InlineKeyboardMarkup(rows))
+
+async def _cb_clear_execute(query):
+    await _cb_answer(query, "正在清除…")
+    cur = query.message.message_id if query.message else None
+    ids = [i for i in _load_msg_ids() if i != cur]
+    bot = query.get_bot()
+    chat_id = query.message.chat_id if query.message else None
+    if not chat_id:
+        try:
+            chat_id = load_config().TELEGRAM_CHAT_ID
+        except Exception:
+            chat_id = None
+    ok = 0
+    fail = 0
+    for mid in ids:
+        try:
+            await bot.delete_message(chat_id=chat_id, message_id=mid)
+            ok += 1
+        except Exception:
+            fail += 1
+    _save_msg_ids([])
+    await _cb_edit(query, f"清完了：删掉 {ok} 条，{fail} 条删不掉（可能已删或超过 48 小时）。\\n之后的消息会重新开始记，机器人重启不影响。", _menu_keyboard())
+
+
+'''
+    if "async def send_telegram_message" not in src:
+        print("补丁停：找不到 send_telegram_message，一处都没改。")
+        sys.exit(1)
+    src = src.replace("async def send_telegram_message", _clr_helpers + "async def send_telegram_message", 1)
+    _old_send = "    await app.bot.send_message(chat_id=TELEGRAM_CHAT_ID, text=message, parse_mode='HTML', reply_markup=_tr_markup)"
+    _new_send = ("    _sent = await app.bot.send_message(chat_id=TELEGRAM_CHAT_ID, text=message, parse_mode='HTML', reply_markup=_tr_markup)\n"
+        "    try:\n"
+        "        _track_msg_id(_sent.message_id)\n"
+        "    except Exception:\n"
+        "        pass")
+    if _old_send in src:
+        src = src.replace(_old_send, _new_send, 1)
+    else:
+        print("补丁停：send_telegram_message 的 send_message 对不上，一处都没改。")
+        sys.exit(1)
+    _old_menu = '        [InlineKeyboardButton("📋 查看日志", callback_data="menu:logs")],'
+    _new_menu = ('        [InlineKeyboardButton("📋 查看日志", callback_data="menu:logs")],\n'
+        '        [InlineKeyboardButton("🗑️ 清除聊天记录", callback_data="menu:clear")],')
+    if _old_menu in src:
+        src = src.replace(_old_menu, _new_menu, 1)
+    else:
+        print("补丁停：_menu_keyboard 的查看日志行对不上，一处都没改。")
+        sys.exit(1)
+    _old_cb = ('        elif data == "menu:logs":\n'
+        '            await _cb_show_logs(q)')
+    _new_cb = ('        elif data == "menu:logs":\n'
+        '            await _cb_show_logs(q)\n'
+        '        elif data == "menu:clear":\n'
+        '            await _cb_clear_confirm(q)\n'
+        '        elif data == "clear:yes":\n'
+        '            await _cb_clear_execute(q)\n'
+        '        elif data == "clear:no":\n'
+        '            await _cb_show_menu(q)')
+    if _old_cb in src:
+        src = src.replace(_old_cb, _new_cb, 1)
+    else:
+        print("补丁停：on_callback 的 menu:logs 分支对不上，一处都没改。")
+        sys.exit(1)
+    _old_h = '            app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))'
+    _new_h = ('            app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))\n'
+        '            app.add_handler(MessageHandler(filters.ALL, _track_incoming), group=-1)')
+    if _old_h in src:
+        src = src.replace(_old_h, _new_h, 1)
+    else:
+        print("补丁停：run_command_bot 的 MessageHandler 对不上，一处都没改。")
+        sys.exit(1)
+    src += "\n# 清除聊天记录\n"
+    src += "\n# 清除聊天记录\n"
 open(path, "w", encoding="utf-8").write(src)
-print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制 + 看信翻译按钮 + 翻译提速分块 + 翻译 token 后台预取 + 翻译消息加返回按钮")
+print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制 + 看信翻译按钮 + 翻译提速分块 + 翻译 token 后台预取 + 翻译消息加返回按钮 + 当前页面翻 + 清除聊天记录")
 PYEOF
 then
 echo "补丁失败，已恢复备份 $bak，main.py 没动。"
