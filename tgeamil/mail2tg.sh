@@ -3709,8 +3709,11 @@ async def _cb_translate(query, tr_id):
 # 所有邮件、重要等）不显示。垃圾邮件箱取厂商过滤的那一个：Gmail 是 [Gmail]/垃圾邮件，Outlook 是
 # Junk Email，其余是 Junk/Spam/垃圾箱。归档：Gmail 是 [Gmail]/所有邮件，其余是 Archive/归档。
 # 按钮仍用原始序号，_cmd_resolve_folder 不用改；同类重复的只留第一个。
+# 注意：_cb_show_folders 是菜单 v3 的分页版，按钮是 _folder_display_name(name)、回调带 :1 页码，
+# 锚点必须按 v3 版写，否则悄悄跳过（2026-11-28 教训：锚错版导致只加了 marker 没换 loop）。
 if "文件夹只留三个" not in src:
-    _fk_helpers = '''def _folder_kind(name):
+    if "def _folder_kind" not in src:
+        _fk_helpers = '''def _folder_kind(name):
     """文件夹归类：inbox / spam / archive，其余返回 None（不显示）。"""
     base = (name or '').split('/')[-1].strip().lower()
     if base in ('inbox', '收件箱'):
@@ -3723,14 +3726,14 @@ if "文件夹只留三个" not in src:
 
 
 '''
-    if "async def _cb_show_folders" not in src:
-        print("补丁停：找不到 _cb_show_folders，一处都没改。")
-        sys.exit(1)
-    src = src.replace("async def _cb_show_folders", _fk_helpers + "async def _cb_show_folders", 1)
+        if "async def _cb_show_folders" not in src:
+            print("补丁停：找不到 _cb_show_folders，一处都没改。")
+            sys.exit(1)
+        src = src.replace("async def _cb_show_folders", _fk_helpers + "async def _cb_show_folders", 1)
     _old_fk = ('        names = _cmd_folders(server)\n'
         '        rows = []\n'
         '        for i, name in enumerate(names, 1):\n'
-        '            rows.append([InlineKeyboardButton(f"{name}", callback_data=f"fld:{midx}:{i}")])')
+        '            rows.append([InlineKeyboardButton(_folder_display_name(name), callback_data=f"fld:{midx}:{i}:1")])')
     _new_fk = ('        names = _cmd_folders(server)\n'
         '        rows = []\n'
         '        _seen_kind = set()\n'
@@ -3740,9 +3743,12 @@ if "文件夹只留三个" not in src:
         '                continue\n'
         '            _seen_kind.add(kind)\n'
         '            label = {\'inbox\': \'📥 收件箱\', \'spam\': \'🗑️ 垃圾邮件箱\', \'archive\': \'📦 归档\'}[kind]\n'
-        '            rows.append([InlineKeyboardButton(label, callback_data=f"fld:{midx}:{i}")])')
+        '            rows.append([InlineKeyboardButton(label, callback_data=f"fld:{midx}:{i}:1")])')
     if _old_fk in src:
         src = src.replace(_old_fk, _new_fk, 1)
+    else:
+        print("补丁停：_cb_show_folders 的 loop 锚点对不上（可能菜单又改版了），一处都没改。")
+        sys.exit(1)
     src += "\n# 文件夹只留三个\n"
 # 39) 看信正文链接可点 + 验证码可点复制：_cb_show_mail 用 parse_mode='HTML' 发，主题/发件人/日期先
 # escape，正文先过 _beautify_content（验证码包 <code>，点一下复制），再过 _linkify_html（URL 换成
