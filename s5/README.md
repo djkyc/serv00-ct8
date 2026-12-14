@@ -16,7 +16,6 @@ curl -Ls https://raw.githubusercontent.com/djkyc/serv00-ct8/main/s5/os.sh -o ~/s
 
 ## 支持
 
-- 主机：Serv00 / CT8（依赖 `devil` 命令管理域名和端口，普通 VPS / NAS / OpenWrt 不能用一键安装）
-- 系统：FreeBSD（Serv00 / CT8 环境），Python 3.11
-- 架构：核心 `get.py` + `s5.enc` 是纯 Python，与 CPU 架构无关（x86_64 / ARM64 等均可），前提是能装上 `python-dotenv`、`pycryptodome`、`setproctitle` 三个依赖
+- 主机：只支持 Serv00 / CT8（加密核心 `s5.enc` + `get.py` 解密运行，依赖 `devil` 命令管理域名和端口）
+- 系统 / 架构：Serv00 / CT8 的 FreeBSD x64 环境，Python 3.11，依赖 `python-dotenv`、`pycryptodome`、`setproctitle`
 - 协议：SOCKS5（账号密码认证），仅 IPv4 监听
