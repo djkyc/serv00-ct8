@@ -56,7 +56,19 @@ SCRIPT_PATH="$0"
 if [[ "$SCRIPT_PATH" != /* ]]; then
     SCRIPT_PATH="$PWD/$SCRIPT_PATH"
 fi
-SCRIPT_URL="https://raw.githubusercontent.com/djkyc/s5/refs/heads/main/os.sh"
+SCRIPT_URL="https://raw.githubusercontent.com/djkyc/serv00-ct8/main/s5/os.sh"
+
+# 修改 .env 中的一行（不用 sed -i：FreeBSD 与 GNU 语法不同，临时文件两边都通）
+env_set() {
+    local TMP
+    TMP=$(mktemp) || return 1
+    if sed "s|^$1=.*|$1=$2|" "$ENV_FILE" > "$TMP"; then
+        mv "$TMP" "$ENV_FILE"
+    else
+        rm -f "$TMP"
+        return 1
+    fi
+}
 
 # ---------------- 菜单 ----------------
 menu() {
@@ -71,11 +83,16 @@ menu() {
     echo "6) 重启服务"
     echo "7) 创建 s5 快捷方式"
     echo "0) 退出"
-    read -p "输入序号: " choice
+    read -p "输入序号: " choice || { echo; echo "👋 已退出"; exit 0; }
 }
 
 # ---------------- 一键安装 ----------------
 install_service() {
+    if ! command -v devil >/dev/null 2>&1; then
+        echo "❌ 未找到 devil 命令：本脚本的一键安装只支持 Serv00 / CT8 主机"
+        read -p "按回车返回主菜单..."
+        return
+    fi
     echo "开始一键安装流程..."
     echo "————————————————————————————————————————————"
 
@@ -92,7 +109,7 @@ install_service() {
     fi
 
     # 检查 Python 域名是否已存在
-    EXIST_DOMAIN=$(devil www list | awk 'NR>1 && $1=="'"$DOMAIN"'" && $2=="python"{print $1}')
+    EXIST_DOMAIN=$(devil www list 2>/dev/null | awk 'NR>1 && $1=="'"$DOMAIN"'" && $2=="python"{print $1}')
     if [[ -n "$EXIST_DOMAIN" ]]; then
         if [[ -d "$PY_DIR" && -f "$PY_DIR/get.py" && -f "$PY_DIR/s5.enc" ]]; then
             echo "✅ 服务已安装，无需重复安装"
@@ -168,32 +185,37 @@ EOF
     for pkg in "${DEPS[@]}"; do
         if python3 -m pip show "$pkg" > /dev/null 2>&1; then
             echo -e "[\033[0;32mOK\033[0m] 已安装 $pkg，跳过"
-        else
-            X "安装 $pkg" "pip install $pkg"
+        elif ! X "安装 $pkg" "python3 -m pip install --user $pkg || python3 -m pip install --user --break-system-packages $pkg"; then
+            echo "🚫 依赖 $pkg 安装失败，安装中止"
+            read -p "按回车返回主菜单..."
+            return
         fi
     done
 
-    # 下载文件（失败重试3次）
+    # 下载文件（失败重试3次；下不到就中止，不启动残缺服务）
     for FILE_URL in \
-        "https://raw.githubusercontent.com/ryty1/s5/main/get.py" \
-        "https://raw.githubusercontent.com/ryty1/s5/main/s5.enc"; do
+        "https://raw.githubusercontent.com/djkyc/serv00-ct8/main/s5/get.py" \
+        "https://raw.githubusercontent.com/djkyc/serv00-ct8/main/s5/s5.enc"; do
         FNAME=$(basename "$FILE_URL")
         ATTEMPT=0
-        while true; do
-            wget -q -O "$FNAME" "$FILE_URL"
-            if [[ $? -eq 0 ]]; then
-                echo -e "[\033[0;32mOK\033[0m] 下载 $FNAME 成功"
+        DL_OK=0
+        while (( ATTEMPT < 3 )); do
+            ATTEMPT=$((ATTEMPT + 1))
+            if { curl -fsSL "$FILE_URL" -o "$FNAME.tmp" 2>/dev/null || wget -q -O "$FNAME.tmp" "$FILE_URL" 2>/dev/null; } && [[ -s "$FNAME.tmp" ]]; then
+                mv "$FNAME.tmp" "$FNAME"
+                DL_OK=1
                 break
-            else
-                ATTEMPT=$((ATTEMPT +1))
-                echo -e "[\033[0;31mNO\033[0m] 下载 $FNAME 失败 (第 $ATTEMPT 次)"
-                if (( ATTEMPT >= 3 )); then
-                    echo "🚫 下载 $FNAME 失败，跳过"
-                    break
-                fi
-                sleep 1
             fi
+            rm -f "$FNAME.tmp"
+            echo -e "[[0;31mNO[0m] 下载 $FNAME 失败 (第 $ATTEMPT 次)"
+            sleep 1
         done
+        if [[ $DL_OK -ne 1 ]]; then
+            echo "🚫 下载 $FNAME 失败，安装中止，请检查网络后重新运行一键安装"
+            read -p "按回车返回主菜单..."
+            return
+        fi
+        echo -e "[[0;32mOK[0m] 下载 $FNAME 成功"
     done
 
     # 启动后台服务（仅在未运行时启动）
@@ -202,6 +224,14 @@ EOF
     fi
 
     sleep 5
+
+    # 校验服务真的起来了，没起来就明说，不报假成功
+    if ! ps -A -o args | grep -q "[p]ython3:.*systemd-journald" && ! pgrep -f "python3 $PY_DIR/get.py" >/dev/null 2>&1 && ! python3 -c "import socket,sys; s=socket.socket(); s.settimeout(3); sys.exit(0 if s.connect_ex(('127.0.0.1', $PORT)) == 0 else 1)" 2>/dev/null; then
+        echo "❌ 服务启动失败：进程未检测到，请检查依赖是否装好、端口 $PORT 是否可用"
+        read -p "按回车返回主菜单..."
+        return
+    fi
+    echo "✅ 服务已启动"
 
     # 装过一次就创建快捷方式，下次直接输入 s5 即可呼出菜单
     setup_shortcut
@@ -239,7 +269,7 @@ port_manager() {
                     OUTPUT=$(devil port add tcp "$NEW_PORT" s5 2>&1)
                     if echo "$OUTPUT" | grep -q -E "(Port dodany prawidłowo|Port reserved succesfully)"; then
                         echo -e "[\033[0;32mOK\033[0m] 新端口创建成功: $NEW_PORT"
-                        sed -i "s/^S_PORT=.*/S_PORT=$NEW_PORT/" "$ENV_FILE"
+                        env_set S_PORT "$NEW_PORT"
 
                         # 精准重启 systemd-journald 相关 Python 服务
                         PID=$(ps -A -o pid,comm,args | grep "[p]ython3:.*systemd-journald" | awk '{print $1}')
@@ -306,11 +336,11 @@ config_modify() {
     if [[ "$modify" == "y" ]]; then
         read -p "请输入新的 账号: " INPUT_U
         S_U=$(echo -n "$INPUT_U" | base64)
-        sed -i '' "s|^S_U=.*|S_U=$S_U|" "$ENV_FILE"
+        env_set S_U "$S_U"
 
         read -p "请输入新的 密码: " INPUT_P
         S_P=$(echo -n "$INPUT_P" | base64)
-        sed -i '' "s|^S_P=.*|S_P=$S_P|" "$ENV_FILE"
+        env_set S_P "$S_P"
 
         # 精准重启 systemd-journald 相关 Python 服务
         PID=$(ps -A -o pid,comm,args | grep "[p]ython3:.*systemd-journald" | awk '{print $1}')
@@ -334,31 +364,40 @@ config_modify() {
 # ---------------- 创建 s5 快捷方式 ----------------
 setup_shortcut() {
     local DST="$HOME/s5.sh"
+    local TMP="$HOME/.s5.sh.tmp"
     mkdir -p "$HOME/bin"
 
-    # 1) 先拿到一份真实的脚本存到 $HOME/s5.sh
-    #    情况 A：正常文件运行（bash s5.sh、./s5.sh、或已通过 s5 呼出），直接复制
-    #    情况 B：bash <(curl ...) 进程替换运行，$0 根本不是文件，复制必然失败，
-    #            必须重新从仓库下载一份，否则会像之前那样假装成功、实际没有 s5.sh
-    if [[ -f "$SCRIPT_PATH" && "$SCRIPT_PATH" != "$DST" ]]; then
-        cp "$SCRIPT_PATH" "$DST" 2>/dev/null || true
-    fi
-    if [[ ! -s "$DST" ]]; then
-        echo "ℹ️ 当前不是文件运行，正在从仓库下载脚本到 $DST ..."
-        if command -v curl >/dev/null 2>&1; then
-            curl -Ls "$SCRIPT_URL" -o "$DST" 2>/dev/null || true
-        fi
-        if [[ ! -s "$DST" ]] && command -v wget >/dev/null 2>&1; then
-            wget -q -O "$DST" "$SCRIPT_URL" 2>/dev/null || true
-        fi
-    fi
-    chmod +x "$DST" 2>/dev/null || true
+    # 校验一份文件是不是真脚本：404 页面之类的内容不能冒充 s5.sh
+    is_valid_script() {
+        [[ -s "$1" ]] && head -n 1 "$1" | grep -q '^#!/bin/bash' && grep -q '二次改编Djkyc' "$1"
+    }
 
-    # 2) 校验：没有真实文件就不要谎报成功
-    if [[ ! -s "$DST" ]]; then
-        echo "❌ 快捷方式创建失败：无法获取脚本文件，请检查网络或手动下载后选 7 重试"
+    # 1) 拿到一份真实脚本存到 $HOME/s5.sh
+    #    情况 A：正常文件运行（bash os.sh 等），直接复制当前文件
+    #    情况 B：bash <(curl ...) 进程替换运行，或正通过 ~/s5.sh 运行，
+    #            从仓库重新下载一份（顺带更新到最新版），下载内容必须校验通过才替换
+    if [[ -f "$SCRIPT_PATH" && "$SCRIPT_PATH" != "$DST" ]] && is_valid_script "$SCRIPT_PATH"; then
+        cp "$SCRIPT_PATH" "$TMP" && mv "$TMP" "$DST"
+    else
+        echo "ℹ️ 正在从仓库下载脚本到 $DST ..."
+        rm -f "$TMP"
+        curl -fsSL "$SCRIPT_URL" -o "$TMP" 2>/dev/null || wget -q -O "$TMP" "$SCRIPT_URL" 2>/dev/null || true
+        if is_valid_script "$TMP"; then
+            mv "$TMP" "$DST"
+        else
+            rm -f "$TMP"
+            if is_valid_script "$DST"; then
+                echo "⚠️ 下载新脚本失败，保留现有的 $DST"
+            fi
+        fi
+    fi
+
+    # 2) 校验：没有真实脚本就不要谎报成功
+    if ! is_valid_script "$DST"; then
+        echo "❌ 快捷方式创建失败：无法获取有效脚本，请检查网络后选 7 重试"
         return 1
     fi
+    chmod +x "$DST" 2>/dev/null || true
 
     # ~/bin/s5 -> $HOME/s5.sh，s5 本身就是可执行脚本
     ln -sf "$DST" "$HOME/bin/s5"
@@ -369,7 +408,9 @@ setup_shortcut() {
     for RC in "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.profile"; do
         touch "$RC" 2>/dev/null || continue
         if ! grep -q 'HOME/bin' "$RC" 2>/dev/null; then
-            printf '\nexport PATH="$HOME/bin:$PATH"\n' >> "$RC"
+            printf '
+export PATH="$HOME/bin:$PATH"
+' >> "$RC"
         fi
     done
     export PATH="$HOME/bin:$PATH"
@@ -463,12 +504,12 @@ show_service() {
     fi
 
     # 获取公网 IP
-    PUBLIC_IP=$(curl -s ip.sb)
+    PUBLIC_IP=$(curl -4 -s --max-time 10 ip.sb)
 
     # 从 .env 获取端口、账号、密码并解码
     PORT="$(env_get S_PORT)"
-    USER="$(env_get S_U | base64 --decode | tr -d '\r\n')"
-    PASS="$(env_get S_P | base64 --decode | tr -d '\r\n')"
+    USER="$(env_get S_U | base64 -d | tr -d '\r\n')"
+    PASS="$(env_get S_P | base64 -d | tr -d '\r\n')"
 
     echo "———————————————————————"
     echo "你的服务："
