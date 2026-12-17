@@ -662,7 +662,7 @@ return 0
 patch_main_py() {
 echo "给 main.py 打补丁：OAuth 登录 + 兼容轮询（不用 SEARCH/IDLE）+ Telegram 命令"
 if [ ! -f "$DIR/main.py" ]; then echo "没有 $DIR/main.py，先拉代码。"; return 1; fi
-if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py" && grep -q "看信翻译按钮" "$DIR/main.py" && grep -q "翻译提速分块" "$DIR/main.py" && grep -q "翻译 token 后台预取" "$DIR/main.py" && grep -q "翻译消息加返回按钮" "$DIR/main.py" && grep -q "当前页面翻" "$DIR/main.py" && grep -q "清除聊天记录" "$DIR/main.py" && grep -q "调整顺序" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
+if grep -q "oauth_helper.imap_login" "$DIR/main.py" 2>/dev/null && grep -q "_selected_count" "$DIR/main.py" 2>/dev/null && grep -q "run_command_bot" "$DIR/main.py" 2>/dev/null && grep -q "轮询查新邮件 v3" "$DIR/main.py" 2>/dev/null && grep -q "def cmd_rmmail" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v1" "$DIR/main.py" 2>/dev/null && grep -q "stop_signals=None" "$DIR/main.py" 2>/dev/null && grep -q "loop.run_until_complete(app.bot.set_my_commands" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v2" "$DIR/main.py" 2>/dev/null && grep -q "菜单 v3" "$DIR/main.py" && grep -q "重试提醒只发一次" "$DIR/main.py" && grep -q "Outlook 提示用 microsoft.com/link" "$DIR/main.py" && grep -q "转发识别 Received 头" "$DIR/main.py" && grep -q "排版美化 验证码代码块" "$DIR/main.py" && grep -q "发件人二次解码" "$DIR/main.py" && grep -q "垃圾邮件默认发主聊天" "$DIR/main.py" && grep -q "Serv00/CT8 进机器人向导" "$DIR/main.py" && grep -q "Serv00/CT8 机器人选面板" "$DIR/main.py" && grep -q "TG 菜单面板按钮" "$DIR/main.py" && grep -q "TG 菜单里输密码" "$DIR/main.py" && grep -q "TG 写邮件" "$DIR/main.py" && grep -Fq "_cst = _COMPOSE_STATE.get(cid)" "$DIR/main.py" && grep -q "TG Serv00 绑定新建" "$DIR/main.py" && grep -q "Serv00 默认邮箱账号开头" "$DIR/main.py" && grep -q "Serv00 绑定点左键复制新建" "$DIR/main.py" && grep -q "Serv00 绑定密钥直连" "$DIR/main.py" && grep -q "认证失败停轮询" "$DIR/main.py" && grep -q "Outlook断连停轮询" "$DIR/main.py" && grep -q "一键清空文件夹" "$DIR/main.py" && grep -q "2925 间歇失败提醒节流" "$DIR/main.py" && grep -q "邮件翻译按钮" "$DIR/main.py" && grep -q "文件夹只留三个" "$DIR/main.py" && grep -q "看信正文链接可点" "$DIR/main.py" && grep -q "看信翻译按钮" "$DIR/main.py" && grep -q "翻译提速分块" "$DIR/main.py" && grep -q "翻译 token 后台预取" "$DIR/main.py" && grep -q "翻译消息加返回按钮" "$DIR/main.py" && grep -q "当前页面翻" "$DIR/main.py" && grep -q "清除聊天记录" "$DIR/main.py" && grep -q "调整顺序" "$DIR/main.py" && grep -q "翻译接口轮换池v2" "$DIR/main.py"; then echo "补丁已经打过了，跳过。"; return 0; fi
 local bak="$DIR/main.py.bak.$(date +%Y%m%d%H%M%S)"
 cp "$DIR/main.py" "$bak" || { echo "备份 main.py 失败，补丁没打。"; return 1; }
 if ! python3 - "$DIR" <<'PYEOF'
@@ -4272,8 +4272,112 @@ async def _cb_reorder_move(query, midx, direction):
         print("补丁停：on_callback 的 mb 分支对不上，一处都没改。")
         sys.exit(1)
     src += "\n# 调整顺序\n"
+# 47) 翻译接口轮换池（2026-12-17 用户反馈“翻译失败：HTTP Error 403”）：实测 Bing 网页
+# 翻译 ttranslatev3 在 s13 和本地都回 403（带 cookie 也 403），是 Bing 把这条免 key
+# 线封了，不是额度、不是 Serv00 IP。Edge 免 key 线 404 已死。s13 上实测 Google 免 key
+# 接口（translate_a/single POST，2900 字）200 正常，MyMemory 200 正常，Edge 微软线
+# （edge.microsoft.com/translate/translatetext）2900 字也 200 正常。改成轮换池：
+# Edge → Google → MyMemory → Bing（Bing 留最后），一家失败自动换下一家。
+if "翻译接口轮换池v2" not in src:
+    _tr_pool = r'''def _edge_tr_once(text, to='zh-Hans'):
+    """Edge 微软翻译免 key 线（translatetext），自动识别源语言。"""
+    import urllib.request, json as _json
+    body = _json.dumps([text]).encode('utf-8')
+    req = urllib.request.Request('https://edge.microsoft.com/translate/translatetext?from=&to=' + to,
+        data=body, headers={'User-Agent': _BING_UA, 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = _json.loads(resp.read().decode('utf-8'))
+    out = ((data[0].get('translations') or [{}])[0].get('text') or '').strip()
+    return out or None
+
+
+def _google_tr_once(text, to='zh-Hans'):
+    """Google 免 key 翻译（translate_a/single），自动识别源语言。"""
+    import urllib.request, urllib.parse, json as _json
+    tl = 'zh-CN' if to.startswith('zh') else to
+    body = urllib.parse.urlencode({'client': 'gtx', 'sl': 'auto', 'tl': tl, 'dt': 't', 'q': text}).encode('utf-8')
+    req = urllib.request.Request('https://translate.googleapis.com/translate_a/single', data=body, headers={'User-Agent': _BING_UA})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = _json.loads(resp.read().decode('utf-8'))
+    out = ''.join(seg[0] for seg in (data[0] or []) if seg and seg[0])
+    return out or None
+
+
+def _mymemory_tr_once(text, to='zh-Hans'):
+    """MyMemory 免 key 翻译（单次限约 500 字，内部再切小块）。"""
+    import urllib.request, urllib.parse, json as _json
+    tl = 'zh-CN' if to.startswith('zh') else to
+    outs = []
+    rest = text
+    while rest:
+        part, rest = rest[:450], rest[450:]
+        q = urllib.parse.urlencode({'q': part, 'langpair': 'Autodetect|' + tl})
+        req = urllib.request.Request('https://api.mymemory.translated.net/get?' + q, headers={'User-Agent': _BING_UA})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = _json.loads(resp.read().decode('utf-8'))
+        out = ((data.get('responseData') or {}).get('translatedText') or '').strip()
+        if not out or 'MYMEMORY WARNING' in out or data.get('quotaFinished'):
+            return None
+        outs.append(out)
+    return ''.join(outs) or None
+
+
+def _bing_tr_pool(text, to='zh-Hans'):
+    """Bing 网页翻译（2026-12-17 起 ttranslatev3 回 403，留作最后兜底）。"""
+    if not _bing_tr_token():
+        return None
+    try:
+        return _bing_tr_once(text, to)
+    except Exception:
+        if _bing_tr_token(force=True):
+            return _bing_tr_once(text, to)
+        return None
+
+
+def _ms_translate(text, to='zh-Hans'):
+    """翻译轮换池：Edge → Google → MyMemory → Bing，一家失败自动换下一家，不用 key。"""
+    chunks = []
+    rest = text
+    while rest:
+        if len(rest) <= 3000:
+            chunks.append(rest)
+            break
+        cut = rest.rfind('\n', 0, 3000)
+        if cut < 1500:
+            cut = 3000
+        chunks.append(rest[:cut])
+        rest = rest[cut:]
+        if rest.startswith('\n'):
+            rest = rest[1:]
+    outs = []
+    for part in chunks:
+        if not part.strip():
+            outs.append(part)
+            continue
+        out = None
+        for _fn in (_edge_tr_once, _google_tr_once, _mymemory_tr_once, _bing_tr_pool):
+            try:
+                out = _fn(part, to)
+            except Exception:
+                out = None
+            if out:
+                break
+        if not out:
+            return None, "翻译失败：Edge、Google、MyMemory、Bing 四个免费接口都没返回，稍后再试。"
+        outs.append(out)
+    return '\n'.join(outs), None
+
+
+'''
+    _start = src.find("def _ms_translate(text")
+    _end = src.find("\nasync def _cb_translate", _start)
+    if _start < 0 or _end < 0:
+        print("补丁停：找不到旧 _ms_translate，一处都没改。")
+        sys.exit(1)
+    src = src[:_start] + _tr_pool.rstrip("\n") + "\n" + src[_end:]
+    src += "\n# 翻译接口轮换池v2\n"
 open(path, "w", encoding="utf-8").write(src)
-print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制 + 看信翻译按钮 + 翻译提速分块 + 翻译 token 后台预取 + 翻译消息加返回按钮 + 当前页面翻 + 清除聊天记录 + 调整顺序")
+print("补丁已打：OAuth 登录 + 兼容轮询 v3（每轮新建连接，SELECT 数信 + FETCH 取信，不用 SEARCH/IDLE）+ Telegram 命令（/ls /show /del /rmmail）+ 机器人内菜单（/menu）+ 命令机器人单 loop + 菜单 v2（文件夹中文名/翻页/绑定向导//help）+ 菜单 v3（邮箱列表/邮件列表 8 封一页、v.cd 进机器人向导、Outlook 提示可点复制）+ 重试提醒只发一次（同一轮故障只通知一次）+ Outlook 提示用 microsoft.com/link + 转发识别 Received 头 + 排版美化 验证码代码块 + 发件人二次解码 + 垃圾邮件默认发主聊天 + Serv00/CT8 进机器人向导 + Serv00/CT8 机器人选面板 + TG 菜单面板按钮 + TG 菜单里输密码 + TG 写邮件 + 菜单一键清空文件夹 + 2925 间歇失败提醒节流 + 邮件翻译按钮（Bing 网页翻译，不用 key）+ 文件夹只留三个 + 看信正文链接可点/验证码可点复制 + 看信翻译按钮 + 翻译提速分块 + 翻译 token 后台预取 + 翻译消息加返回按钮 + 当前页面翻 + 清除聊天记录 + 调整顺序 + 翻译接口轮换池（Edge→Google→MyMemory→Bing）")
 PYEOF
 then
 echo "补丁失败，已恢复备份 $bak，main.py 没动。"
